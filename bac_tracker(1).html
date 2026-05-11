@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌟 متتبع الباكالوريا - رامي</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #f5c842;
+    --gold-light: #ffe98a;
+    --dark: #0a0a14;
+    --dark2: #11111f;
+    --dark3: #1a1a2e;
+    --dark4: #16213e;
+    --blue: #0f3460;
+    --accent: #e94560;
+    --green: #00d68f;
+    --purple: #7c3aed;
+    --text: #e8e8f0;
+    --text-dim: #8888aa;
+    --card-bg: rgba(255,255,255,0.04);
+    --card-border: rgba(245,200,66,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: var(--dark);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated background */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background:
+      radial-gradient(ellipse at 20% 20%, rgba(124,58,237,0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(15,52,96,0.15) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 50%, rgba(245,200,66,0.03) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 20px; }
+
+  /* HEADER */
+  header {
+    text-align: center;
+    padding: 40px 20px 30px;
+    position: relative;
+  }
+
+  .crown { font-size: 2.5rem; animation: float 3s ease-in-out infinite; display: inline-block; }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+
+  header h1 {
+    font-family: 'Amiri', serif;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    background: linear-gradient(135deg, var(--gold), #fff, var(--gold-light));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin: 8px 0 4px;
+    line-height: 1.3;
+  }
+
+  .target-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--gold), #f0a500);
+    color: var(--dark);
+    font-weight: 900;
+    font-size: 0.9rem;
+    padding: 4px 16px;
+    border-radius: 20px;
+    margin-top: 8px;
+    letter-spacing: 1px;
+  }
+
+  /* COUNTDOWN */
+  .countdown-section {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin: 24px 0;
+  }
+
+  .countdown-box {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 16px 8px;
+    text-align: center;
+    backdrop-filter: blur(10px);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .countdown-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  .countdown-num {
+    font-size: clamp(1.8rem, 4vw, 2.5rem);
+    font-weight: 900;
+    color: var(--gold);
+    line-height: 1;
+  }
+
+  .countdown-label { font-size: 0.75rem; color: var(--text-dim); margin-top: 4px; }
+
+  /* STATS BAR */
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .stat-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 16px;
+    text-align: center;
+    backdrop-filter: blur(10px);
+  }
+
+  .stat-num { font-size: 1.8rem; font-weight: 900; }
+  .stat-label { font-size: 0.75rem; color: var(--text-dim); margin-top: 2px; }
+  .stat-num.gold { color: var(--gold); }
+  .stat-num.green { color: var(--green); }
+  .stat-num.purple { color: #a78bfa; }
+
+  /* TODAY SECTION */
+  .section-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--gold);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .today-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 20px;
+    backdrop-filter: blur(10px);
+  }
+
+  .today-date {
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    margin-bottom: 16px;
+    text-align: center;
+  }
+
+  /* TIME SLOTS */
+  .slots-grid { display: grid; gap: 10px; }
+
+  .slot {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 12px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px;
+    padding: 12px 16px;
+    transition: all 0.3s;
+  }
+
+  .slot:hover { border-color: rgba(245,200,66,0.3); background: rgba(245,200,66,0.05); }
+  .slot.done { border-color: rgba(0,214,143,0.3); background: rgba(0,214,143,0.05); }
+
+  .slot-time {
+    font-size: 0.75rem;
+    color: var(--gold);
+    font-weight: 700;
+    white-space: nowrap;
+    min-width: 80px;
+  }
+
+  .slot-content { }
+  .slot-name { font-size: 0.9rem; font-weight: 600; }
+  .slot-desc { font-size: 0.75rem; color: var(--text-dim); margin-top: 2px; }
+
+  .slot-check {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    border: 2px solid rgba(255,255,255,0.2);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+    transition: all 0.3s;
+    background: transparent;
+    color: transparent;
+    flex-shrink: 0;
+  }
+
+  .slot-check:hover { border-color: var(--green); }
+  .slot.done .slot-check { background: var(--green); border-color: var(--green); color: white; }
+
+  /* SUBJECTS GRID */
+  .subjects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .subject-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 16px;
+    backdrop-filter: blur(10px);
+    transition: all 0.3s;
+    cursor: pointer;
+  }
+
+  .subject-card:hover { transform: translateY(-2px); border-color: rgba(245,200,66,0.4); }
+
+  .subject-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .subject-icon { font-size: 1.5rem; }
+  .subject-name { font-size: 0.9rem; font-weight: 700; flex: 1; }
+
+  .progress-bar {
+    height: 6px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 10px;
+    transition: width 0.5s ease;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+  }
+
+  .subject-stats {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    color: var(--text-dim);
+  }
+
+  .subject-controls {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .btn-small {
+    flex: 1;
+    padding: 5px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: var(--text);
+    font-size: 0.72rem;
+    cursor: pointer;
+    font-family: 'Cairo', sans-serif;
+    transition: all 0.2s;
+  }
+
+  .btn-small:hover { background: rgba(245,200,66,0.15); border-color: var(--gold); color: var(--gold); }
+  .btn-small.danger:hover { background: rgba(233,69,96,0.15); border-color: var(--accent); color: var(--accent); }
+
+  /* DAILY LOG */
+  .log-section { margin-bottom: 20px; }
+
+  .log-input-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .log-input {
+    flex: 1;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.9rem;
+    backdrop-filter: blur(10px);
+    outline: none;
+    transition: border-color 0.3s;
+  }
+
+  .log-input:focus { border-color: var(--gold); }
+  .log-input::placeholder { color: var(--text-dim); }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--gold), #f0a500);
+    color: var(--dark);
+    border: none;
+    border-radius: 12px;
+    padding: 12px 20px;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    white-space: nowrap;
+  }
+
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(245,200,66,0.3); }
+
+  .log-entries { display: grid; gap: 8px; }
+
+  .log-entry {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background: var(--card-bg);
+    border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 12px;
+    padding: 12px 16px;
+    animation: slideIn 0.3s ease;
+  }
+
+  @keyframes slideIn { from { opacity:0; transform:translateY(-10px); } to { opacity:1; transform:translateY(0); } }
+
+  .log-time { font-size: 0.72rem; color: var(--gold); white-space: nowrap; font-weight: 700; padding-top: 2px; }
+  .log-text { flex: 1; font-size: 0.85rem; line-height: 1.5; }
+  .log-del { background: none; border: none; color: var(--text-dim); cursor: pointer; font-size: 0.8rem; padding: 0 4px; transition: color 0.2s; }
+  .log-del:hover { color: var(--accent); }
+
+  /* ADHKAR */
+  .adhkar-card {
+    background: linear-gradient(135deg, rgba(124,58,237,0.1), rgba(15,52,96,0.1));
+    border: 1px solid rgba(124,58,237,0.2);
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 20px;
+    text-align: center;
+    backdrop-filter: blur(10px);
+  }
+
+  .adhkar-text {
+    font-family: 'Amiri', serif;
+    font-size: 1.2rem;
+    color: var(--gold-light);
+    line-height: 2;
+    margin-bottom: 8px;
+  }
+
+  .adhkar-source { font-size: 0.75rem; color: var(--text-dim); }
+  .btn-adhkar { background: none; border: 1px solid rgba(124,58,237,0.3); border-radius: 10px; padding: 8px 20px; color: #a78bfa; cursor: pointer; font-family:'Cairo',sans-serif; font-size:0.85rem; margin-top:12px; transition:all 0.3s; }
+  .btn-adhkar:hover { background: rgba(124,58,237,0.1); border-color: #7c3aed; }
+
+  /* MOTIVATIONAL */
+  .motivation-bar {
+    background: linear-gradient(135deg, rgba(245,200,66,0.08), rgba(240,165,0,0.05));
+    border: 1px solid rgba(245,200,66,0.2);
+    border-radius: 16px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+
+  .motivation-text { font-size: 0.95rem; color: var(--gold-light); font-style: italic; }
+
+  /* HOURS TRACKER */
+  .hours-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .hours-label { font-size: 0.85rem; min-width: 100px; }
+  .hours-input {
+    width: 70px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 6px 10px;
+    color: var(--text);
+    font-family: 'Cairo', sans-serif;
+    text-align: center;
+    outline: none;
+  }
+
+  .hours-input:focus { border-color: var(--gold); }
+
+  /* RESPONSIVE */
+  @media(max-width:600px) {
+    .countdown-section { grid-template-columns: repeat(2,1fr); }
+    .stats-bar { grid-template-columns: repeat(3,1fr); }
+    .subjects-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+
+  .tab {
+    padding: 8px 18px;
+    border-radius: 30px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: transparent;
+    color: var(--text-dim);
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.85rem;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.3s;
+  }
+
+  .tab.active { background: var(--gold); color: var(--dark); font-weight: 700; border-color: var(--gold); }
+  .tab:hover:not(.active) { border-color: var(--gold); color: var(--gold); }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* OVERALL PROGRESS RING */
+  .ring-container {
+    display: flex;
+    justify-content: center;
+    margin: 20px 0;
+  }
+
+  .ring-wrapper {
+    position: relative;
+    width: 150px;
+    height: 150px;
+  }
+
+  .ring-svg { transform: rotate(-90deg); }
+  .ring-bg { fill: none; stroke: rgba(255,255,255,0.06); stroke-width: 10; }
+  .ring-fill { fill: none; stroke: url(#goldGrad); stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset 1s ease; }
+  .ring-text {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+  }
+
+  .ring-percent { font-size: 2rem; font-weight: 900; color: var(--gold); line-height: 1; }
+  .ring-sub { font-size: 0.7rem; color: var(--text-dim); }
+
+  /* نجاح */
+  .success-flash {
+    position: fixed;
+    top: 20px; right: 20px;
+    background: var(--green);
+    color: #000;
+    padding: 12px 20px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    animation: flashIn 0.3s ease, flashOut 0.3s ease 2s forwards;
+    z-index: 1000;
+  }
+
+  @keyframes flashIn { from{opacity:0;transform:translateX(20px)} to{opacity:1;transform:translateX(0)} }
+  @keyframes flashOut { to{opacity:0;transform:translateX(20px)} }
+
+  .separator { border: none; border-top: 1px solid rgba(255,255,255,0.06); margin: 20px 0; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- HEADER -->
+  <header>
+    <div class="crown">👑</div>
+    <h1>متتبع الباكالوريا<br>رامي — الامتياز هدفنا</h1>
+    <div class="target-badge">🎯 هدف: 17/20 فما فوق</div>
+  </header>
+
+  <!-- COUNTDOWN -->
+  <div class="countdown-section" id="countdown">
+    <div class="countdown-box"><div class="countdown-num" id="cd-days">--</div><div class="countdown-label">يوم للباك</div></div>
+    <div class="countdown-box"><div class="countdown-num" id="cd-finish">--</div><div class="countdown-label">يوم لإنهاء كل شيء</div></div>
+    <div class="countdown-box"><div class="countdown-num" id="cd-hours">--</div><div class="countdown-label">ساعة</div></div>
+    <div class="countdown-box"><div class="countdown-num" id="cd-min">--</div><div class="countdown-label">دقيقة</div></div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-bar">
+    <div class="stat-card">
+      <div class="stat-num gold" id="stat-days-studied">0</div>
+      <div class="stat-label">أيام راجعت</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num green" id="stat-total-hours">0</div>
+      <div class="stat-label">إجمالي ساعات</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num purple" id="stat-overall">0%</div>
+      <div class="stat-label">إنجاز عام</div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('today')">📅 اليوم</button>
+    <button class="tab" onclick="showTab('subjects')">📚 المواد</button>
+    <button class="tab" onclick="showTab('log')">📝 سجل يومي</button>
+    <button class="tab" onclick="showTab('adhkar')">🤲 أذكار ودعاء</button>
+  </div>
+
+  <!-- TAB: TODAY -->
+  <div class="tab-content active" id="tab-today">
+    <div class="today-card">
+      <div class="today-date" id="today-date"></div>
+      <div class="section-title">⏰ جدول اليوم</div>
+      <div class="slots-grid" id="slots-grid"></div>
+    </div>
+
+    <div class="today-card">
+      <div class="section-title">⏱️ ساعات المراجعة اليوم</div>
+      <div id="hours-inputs"></div>
+      <button class="btn-primary" style="margin-top:12px; width:100%" onclick="saveHours()">💾 حفظ ساعات اليوم</button>
+    </div>
+  </div>
+
+  <!-- TAB: SUBJECTS -->
+  <div class="tab-content" id="tab-subjects">
+    <div class="ring-container">
+      <div class="ring-wrapper">
+        <svg class="ring-svg" width="150" height="150" viewBox="0 0 150 150">
+          <defs>
+            <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" style="stop-color:#f5c842"/>
+              <stop offset="100%" style="stop-color:#ffe98a"/>
+            </linearGradient>
+          </defs>
+          <circle class="ring-bg" cx="75" cy="75" r="60"/>
+          <circle class="ring-fill" cx="75" cy="75" r="60" id="ring-circle"
+            stroke-dasharray="376.99"
+            stroke-dashoffset="376.99"/>
+        </svg>
+        <div class="ring-text">
+          <div class="ring-percent" id="ring-percent">0%</div>
+          <div class="ring-sub">إنجاز عام</div>
+        </div>
+      </div>
+    </div>
+    <div class="subjects-grid" id="subjects-grid"></div>
+  </div>
+
+  <!-- TAB: LOG -->
+  <div class="tab-content" id="tab-log">
+    <div class="today-card">
+      <div class="section-title">📝 سجّل ما أنجزته اليوم</div>
+      <div class="log-input-row">
+        <input class="log-input" id="log-input" placeholder="مثلاً: راجعت الفصل الثالث من التاريخ وحللت موضوعين..." />
+        <button class="btn-primary" onclick="addLog()">إضافة</button>
+      </div>
+      <div class="log-entries" id="log-entries"></div>
+    </div>
+  </div>
+
+  <!-- TAB: ADHKAR -->
+  <div class="tab-content" id="tab-adhkar">
+    <div class="adhkar-card" id="adhkar-card">
+      <div class="adhkar-text" id="adhkar-text"></div>
+      <div class="adhkar-source" id="adhkar-source"></div>
+      <button class="btn-adhkar" onclick="nextAdhkar()">🔄 ذكر آخر</button>
+    </div>
+
+    <div class="motivation-bar">
+      <div class="motivation-text" id="motivation-text"></div>
+    </div>
+
+    <div class="today-card">
+      <div class="section-title">🤲 أدعية الطالب</div>
+      <div style="font-family:'Amiri',serif; font-size:1.1rem; line-height:2.5; color:var(--gold-light)">
+        <p>❝ رَبِّ زِدْنِي عِلْماً ❞</p>
+        <p>❝ رَبِّ اشْرَحْ لِي صَدْرِي وَيَسِّرْ لِي أَمْرِي ❞</p>
+        <p>❝ اللَّهُمَّ لَا سَهْلَ إِلَّا مَا جَعَلْتَهُ سَهْلاً ❞</p>
+        <p>❝ اللَّهُمَّ انْفَعْنِي بِمَا عَلَّمْتَنِي وَعَلِّمْنِي مَا يَنْفَعُنِي ❞</p>
+        <p>❝ حَسْبِيَ اللَّهُ وَنِعْمَ الْوَكِيلُ ❞</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ====== DATA ======
+const SUBJECTS = [
+  { id:'elec', name:'هندسة كهربائية', icon:'⚡', target:20 },
+  { id:'math', name:'رياضيات', icon:'📐', target:20 },
+  { id:'phys', name:'فيزياء', icon:'🔬', target:20 },
+  { id:'arab', name:'أدب عربي', icon:'📖', target:20 },
+  { id:'phil', name:'فلسفة', icon:'🧠', target:20 },
+  { id:'hist', name:'تاريخ', icon:'🏛️', target:20 },
+  { id:'geo',  name:'جغرافيا', icon:'🌍', target:20 },
+  { id:'fr',   name:'فرنسية', icon:'🇫🇷', target:20 },
+  { id:'en',   name:'إنجليزية', icon:'🇬🇧', target:20 },
+  { id:'isla', name:'شريعة إسلامية', icon:'☪️', target:20 },
+];
+
+const DAILY_SLOTS = [
+  { time:'الفجر → 2 صباحاً', name:'مادة الحفظ', desc:'شريعة / تاريخ / جغرافيا', key:'slot0' },
+  { time:'9:00 → 12:00', name:'مادة أدبية/لغوية', desc:'فلسفة / فرنسية / إنجليزية', key:'slot1' },
+  { time:'13:00 → 16:00', name:'هندسة كهربائية', desc:'يوم اختبار، يوم مراجعة دروس', key:'slot2' },
+  { time:'بعد العصر', name:'مادة أدبية - سوجيات', desc:'حل مواضيع وتمارين', key:'slot3' },
+  { time:'بعد المغرب', name:'رياضيات / فيزياء', desc:'بالتناوب - حوالي 3 ساعات', key:'slot4' },
+];
+
+const ADHKAR = [
+  { text:'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ', source:'متفق عليه — كلمتان خفيفتان على اللسان ثقيلتان في الميزان' },
+  { text:'أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ', source:'أذكار التوبة والاستغفار' },
+  { text:'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ', source:'من أذكار الصباح والمساء' },
+  { text:'اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْماً نَافِعاً وَرِزْقاً طَيِّباً وَعَمَلاً مُتَقَبَّلاً', source:'دعاء بعد صلاة الفجر' },
+  { text:'حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ', source:'آل عمران 173 — دعاء المؤمنين في الشدة' },
+  { text:'رَبِّ زِدْنِي عِلْماً', source:'سورة طه: 114' },
+  { text:'اللَّهُمَّ لَا سَهْلَ إِلَّا مَا جَعَلْتَهُ سَهْلاً وَأَنْتَ تَجْعَلُ الْحَزْنَ إِذَا شِئْتَ سَهْلاً', source:'دعاء من السنة النبوية' },
+  { text:'بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ', source:'ابدأ كل شيء بسم الله' },
+  { text:'اللَّهُمَّ انْفَعْنِي بِمَا عَلَّمْتَنِي وَعَلِّمْنِي مَا يَنْفَعُنِي وَزِدْنِي عِلْماً', source:'دعاء طالب العلم' },
+  { text:'تَوَكَّلْتُ عَلَى اللَّهِ وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ', source:'من أذكار الخروج' },
+];
+
+const MOTIVATIONS = [
+  'أنت أقرب مما تتخيل — كل ساعة مراجعة تقربك من الـ 17.',
+  'الفجر الذي تقوم فيه هو ما يفرقك عن الآخرين.',
+  'من جدَّ وجد، ومن زرع حصد. أنت تزرع الآن.',
+  'الامتياز ليس حظاً — هو نتيجة كل لحظة صبرت عليها.',
+  'اذكر الله وأنت تراجع، يبارك لك في الوقت والحفظ.',
+  'كل موضوع تحله هو خطوة نحو الهدف.',
+  '26 يوماً فقط — اجعلها أفضل 26 يوم في حياتك.',
+  'النوم مبكراً والاستيقاظ للفجر = عقل صافٍ وحفظ أقوى.',
+];
+
+// ====== STORAGE ======
+const S = {
+  get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch(e) { return null; } },
+  set: (k,v) => localStorage.setItem(k, JSON.stringify(v)),
+};
+
+const TODAY_KEY = () => new Date().toISOString().split('T')[0];
+
+function getData() {
+  return S.get('bac_data') || {
+    subjects: {},
+    logs: {},
+    hours: {},
+    slots: {},
+    adhkarIdx: 0,
+  };
+}
+function saveData(d) { S.set('bac_data', d); }
+
+// ====== COUNTDOWN ======
+function updateCountdown() {
+  const now = new Date();
+  const bac = new Date('2026-06-07T08:00:00');
+  const finish = new Date('2026-06-01T00:00:00');
+  const diff = bac - now;
+  const diffF = finish - now;
+  if(diff > 0) {
+    const days = Math.floor(diff / 86400000);
+    const h = Math.floor((diff % 86400000) / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const daysF = Math.max(0, Math.floor(diffF / 86400000));
+    document.getElementById('cd-days').textContent = days;
+    document.getElementById('cd-finish').textContent = daysF;
+    document.getElementById('cd-hours').textContent = h;
+    document.getElementById('cd-min').textContent = m;
+  }
+}
+
+// ====== TODAY DATE ======
+function setTodayDate() {
+  const now = new Date();
+  const opts = { weekday:'long', year:'numeric', month:'long', day:'numeric' };
+  document.getElementById('today-date').textContent = now.toLocaleDateString('ar-DZ', opts);
+}
+
+// ====== SLOTS ======
+function renderSlots() {
+  const data = getData();
+  const todaySlots = data.slots[TODAY_KEY()] || {};
+  const grid = document.getElementById('slots-grid');
+  grid.innerHTML = DAILY_SLOTS.map(s => `
+    <div class="slot ${todaySlots[s.key] ? 'done' : ''}" id="slot-${s.key}">
+      <div class="slot-time">${s.time}</div>
+      <div class="slot-content">
+        <div class="slot-name">${s.name}</div>
+        <div class="slot-desc">${s.desc}</div>
+      </div>
+      <button class="slot-check" onclick="toggleSlot('${s.key}')">${todaySlots[s.key] ? '✓' : ''}</button>
+    </div>
+  `).join('');
+}
+
+function toggleSlot(key) {
+  const data = getData();
+  if(!data.slots[TODAY_KEY()]) data.slots[TODAY_KEY()] = {};
+  data.slots[TODAY_KEY()][key] = !data.slots[TODAY_KEY()][key];
+  saveData(data);
+  renderSlots();
+  updateStats();
+  flash('تم التحديث ✓');
+}
+
+// ====== HOURS ======
+function renderHoursInputs() {
+  const data = getData();
+  const todayH = data.hours[TODAY_KEY()] || {};
+  const container = document.getElementById('hours-inputs');
+  container.innerHTML = SUBJECTS.map(s => `
+    <div class="hours-row">
+      <span class="subject-icon">${s.icon}</span>
+      <span class="hours-label">${s.name}</span>
+      <input class="hours-input" type="number" min="0" max="12" step="0.5"
+        id="h-${s.id}" value="${todayH[s.id] || 0}" placeholder="0"/>
+      <span style="font-size:0.75rem;color:var(--text-dim)">ساعة</span>
+    </div>
+  `).join('');
+}
+
+function saveHours() {
+  const data = getData();
+  if(!data.hours[TODAY_KEY()]) data.hours[TODAY_KEY()] = {};
+  SUBJECTS.forEach(s => {
+    const v = parseFloat(document.getElementById('h-'+s.id)?.value) || 0;
+    data.hours[TODAY_KEY()][s.id] = v;
+  });
+  saveData(data);
+  updateStats();
+  flash('حُفظت ساعات اليوم ✓');
+}
+
+// ====== SUBJECTS ======
+function renderSubjects() {
+  const data = getData();
+  const grid = document.getElementById('subjects-grid');
+  grid.innerHTML = SUBJECTS.map(s => {
+    const sd = data.subjects[s.id] || { done: 0 };
+    const pct = Math.min(100, Math.round((sd.done / s.target) * 100));
+    return `
+    <div class="subject-card">
+      <div class="subject-header">
+        <span class="subject-icon">${s.icon}</span>
+        <span class="subject-name">${s.name}</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div class="subject-stats">
+        <span>${sd.done}/${s.target} موضوع</span>
+        <span style="color:var(--gold)">${pct}%</span>
+      </div>
+      <div class="subject-controls">
+        <button class="btn-small" onclick="addSojet('${s.id}')">+ موضوع</button>
+        <button class="btn-small danger" onclick="remSojet('${s.id}')">- موضوع</button>
+      </div>
+    </div>`;
+  }).join('');
+  updateRing();
+}
+
+function addSojet(id) {
+  const data = getData();
+  if(!data.subjects[id]) data.subjects[id] = { done: 0 };
+  const subj = SUBJECTS.find(s => s.id === id);
+  if(data.subjects[id].done < subj.target) {
+    data.subjects[id].done++;
+    saveData(data);
+    renderSubjects();
+    updateStats();
+    flash('أحسنت! موضوع مكتمل ✓');
+  }
+}
+
+function remSojet(id) {
+  const data = getData();
+  if(!data.subjects[id]) data.subjects[id] = { done: 0 };
+  if(data.subjects[id].done > 0) {
+    data.subjects[id].done--;
+    saveData(data);
+    renderSubjects();
+    updateStats();
+  }
+}
+
+function updateRing() {
+  const data = getData();
+  let total = 0, done = 0;
+  SUBJECTS.forEach(s => {
+    total += s.target;
+    done += (data.subjects[s.id]?.done || 0);
+  });
+  const pct = total ? Math.round((done/total)*100) : 0;
+  document.getElementById('ring-percent').textContent = pct + '%';
+  const circ = 376.99;
+  document.getElementById('ring-circle').style.strokeDashoffset = circ - (circ * pct / 100);
+  document.getElementById('stat-overall').textContent = pct + '%';
+}
+
+// ====== STATS ======
+function updateStats() {
+  const data = getData();
+  // days studied
+  const days = Object.keys(data.logs).length + Object.keys(data.hours).filter(d => {
+    const h = data.hours[d];
+    return h && Object.values(h).some(v => v > 0);
+  }).length;
+  document.getElementById('stat-days-studied').textContent = Math.max(Object.keys(data.hours).length, 1) - (Object.keys(data.hours).length === 0 ? 1 : 0) || Object.keys(data.logs).length || 1;
+
+  // total hours
+  let totalH = 0;
+  Object.values(data.hours).forEach(dayH => {
+    Object.values(dayH).forEach(h => totalH += (parseFloat(h)||0));
+  });
+  document.getElementById('stat-total-hours').textContent = totalH.toFixed(1);
+  updateRing();
+}
+
+// ====== LOG ======
+function renderLog() {
+  const data = getData();
+  const todayLogs = data.logs[TODAY_KEY()] || [];
+  const container = document.getElementById('log-entries');
+  if(!todayLogs.length) {
+    container.innerHTML = '<div style="text-align:center;color:var(--text-dim);padding:20px">لم تسجّل شيئاً اليوم بعد</div>';
+    return;
+  }
+  container.innerHTML = todayLogs.map((l,i) => `
+    <div class="log-entry">
+      <span class="log-time">${l.time}</span>
+      <span class="log-text">${l.text}</span>
+      <button class="log-del" onclick="deleteLog(${i})">✕</button>
+    </div>
+  `).join('');
+}
+
+function addLog() {
+  const inp = document.getElementById('log-input');
+  const text = inp.value.trim();
+  if(!text) return;
+  const data = getData();
+  if(!data.logs[TODAY_KEY()]) data.logs[TODAY_KEY()] = [];
+  const now = new Date();
+  data.logs[TODAY_KEY()].unshift({
+    text,
+    time: now.toLocaleTimeString('ar', { hour:'2-digit', minute:'2-digit' })
+  });
+  saveData(data);
+  inp.value = '';
+  renderLog();
+  updateStats();
+  flash('تم التسجيل ✓');
+}
+
+function deleteLog(i) {
+  const data = getData();
+  data.logs[TODAY_KEY()]?.splice(i, 1);
+  saveData(data);
+  renderLog();
+}
+
+document.getElementById('log-input')?.addEventListener('keydown', e => { if(e.key==='Enter') addLog(); });
+
+// ====== ADHKAR ======
+let adhkarIdx = 0;
+function renderAdhkar() {
+  const a = ADHKAR[adhkarIdx % ADHKAR.length];
+  document.getElementById('adhkar-text').textContent = a.text;
+  document.getElementById('adhkar-source').textContent = a.source;
+}
+function nextAdhkar() { adhkarIdx++; renderAdhkar(); }
+
+// ====== MOTIVATION ======
+function renderMotivation() {
+  const idx = new Date().getDate() % MOTIVATIONS.length;
+  document.getElementById('motivation-text').textContent = MOTIVATIONS[idx];
+}
+
+// ====== TABS ======
+function showTab(id) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  event.target.classList.add('active');
+  if(id === 'subjects') renderSubjects();
+  if(id === 'log') renderLog();
+}
+
+// ====== FLASH ======
+function flash(msg) {
+  document.querySelectorAll('.success-flash').forEach(e=>e.remove());
+  const el = document.createElement('div');
+  el.className = 'success-flash';
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 2500);
+}
+
+// ====== INIT ======
+function init() {
+  setTodayDate();
+  updateCountdown();
+  setInterval(updateCountdown, 60000);
+  renderSlots();
+  renderHoursInputs();
+  renderSubjects();
+  renderLog();
+  renderAdhkar();
+  renderMotivation();
+  updateStats();
+}
+
+init();
+</script>
+</body>
+</html>
